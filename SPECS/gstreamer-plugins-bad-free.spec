@@ -14,7 +14,7 @@
 Summary: GStreamer streaming media framework "bad" plug-ins
 Name: gstreamer-plugins-bad-free
 Version: 0.10.23
-Release: 23%{?dist}
+Release: 24%{?dist}
 # The freeze and nfs plugins are LGPLv2 (only)
 License: LGPLv2+ and LGPLv2
 Group: Applications/Multimedia
@@ -37,6 +37,7 @@ Patch6: 0006-geometrictransform-crash-fix2.patch
 Patch7: 0001-Delete-unbuilt-plugins-from-the-docs.patch
 Patch8: 0001-vmncdec-Sanity-check-width-height-before-using-it.patch
 Patch9: 0001-h264parse-Ensure-codec_data-has-the-required-size-wh.patch
+Patch10: 0001-mxfdemux-Store-GstMXFDemuxEssenceTrack-in-their-own-.patch
 
 Requires: %{gstreamer} >= %{gst_minver}
 BuildRequires: %{gstreamer}-devel >= %{gst_minver}
@@ -172,6 +173,7 @@ aren't tested well enough, or the code is not of good enough quality.
 %patch7 -p1
 %patch8 -p1
 %patch9 -p1
+%patch10 -p1
 sed -i 's/opencv <= 2.3.1/opencv <= 2.4.3/g' configure
 
 
@@ -180,7 +182,7 @@ sed -i 's/opencv <= 2.3.1/opencv <= 2.4.3/g' configure
     --with-package-name="Fedora gstreamer-plugins-bad package" \
     --with-package-origin="http://download.fedora.redhat.com/fedora" \
     %{!?with_extras:--disable-fbdev --disable-decklink --disable-linsys} \
-    --enable-debug --disable-static --enable-gtk-doc --enable-experimental \
+    --enable-debug --disable-static --disable-gtk-doc --enable-experimental \
     --disable-divx --disable-dts --disable-faac --disable-faad --disable-nas \
     --disable-mimic --disable-libmms --disable-mpeg2enc --disable-mplex \
     --disable-neon --disable-openal --disable-rtmp --disable-xvid --disable-nsf
@@ -363,11 +365,16 @@ rm $RPM_BUILD_ROOT%{_libdir}/*.la
 %{_libdir}/pkgconfig/gstreamer-plugins-bad-%{majorminor}.pc
 
 %files devel-docs
-%doc %{_datadir}/gtk-doc/html/gst-plugins-bad-plugins-%{majorminor}
+#doc %{_datadir}/gtk-doc/html/gst-plugins-bad-plugins-%{majorminor}
 %doc %{_datadir}/gtk-doc/html/gst-plugins-bad-libs-%{majorminor}
 
 
 %changelog
+* Wed Dec 13 2023 Wim Taymans <wtaymans@redhat.com> - 0.10.23-24
+- Patch CVE-2023-44446: MXF demuxer use-after-free
+- Disable gtk-doc to fix the build
+- Resolves: RHEL-16792
+
 * Tue Mar 07 2017 Wim Taymans <wtaymans@redhat.com> - 0.10.23-23
 - Rebuild with hardened flags
 Resolves: #1420764
